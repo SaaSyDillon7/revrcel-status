@@ -192,6 +192,16 @@
 </div>
 
 <script>
+  // Config — MUST run before the main script below. Build-time substitution
+  // replaces %%SUPABASE_URL%% and %%SUPABASE_ANON_KEY%% with real values
+  // via scripts/inject-env.js.
+  window.STATUS_CONFIG = {
+    SUPABASE_URL:  '%%SUPABASE_URL%%',
+    SUPABASE_ANON: '%%SUPABASE_ANON_KEY%%',
+  };
+</script>
+
+<script>
   const CFG = window.STATUS_CONFIG || {};
   const SUPABASE_URL  = CFG.SUPABASE_URL  || 'https://hjrvpefnkcfmeqwnvhtr.supabase.co';
   const SUPABASE_ANON = CFG.SUPABASE_ANON || '__ANON_KEY_PLACEHOLDER__';
@@ -321,13 +331,6 @@
 
   renderAll();
   setInterval(renderAll, REFRESH_MS);
-</script>
-
-<script>
-  window.STATUS_CONFIG = {
-    SUPABASE_URL:  '%%SUPABASE_URL%%',
-    SUPABASE_ANON: '%%SUPABASE_ANON_KEY%%',
-  };
 </script>
 
 </body>
