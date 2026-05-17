@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REVRCEL · System Status</title>
+<meta name="description" content="Real-time status of REVRCEL Health OS, marketing site, and integrations.">
+
+<!-- Brand canon: Playfair Display + Cormorant Garamond + Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --rev-navy: #0B1F3C;
+    --rev-navy-72: rgba(11, 31, 60, 0.72);
+    --rev-navy-40: rgba(11, 31, 60, 0.40);
+    --rev-navy-10: rgba(11, 31, 60, 0.10);
+    --rev-silver: #E6E8EB;
+    --rev-teal: #2C7593;
+    --rev-periwinkle: #BDC2F4;
+    --rev-mist: #F7F8FA;
+
+    --status-operational: #2C8C5B;
+    --status-degraded:    #C58A1F;
+    --status-outage:      #B5494B;
+    --status-unknown:     #6B7280;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--rev-mist);
+    color: var(--rev-navy);
+    line-height: 1.5;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; }
+  header { margin-bottom: 32px; }
+  .wordmark {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--rev-navy-72);
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 42px;
+    line-height: 1.15;
+    margin: 8px 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--rev-navy-72);
+    margin: 0;
+  }
+
+  .banner {
+    margin: 32px 0;
+    padding: 20px 24px;
+    border-radius: 14px;
+    background: white;
+    border: 1px solid var(--rev-navy-10);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .banner-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .banner-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; }
+  .banner-sub { font-size: 13px; color: var(--rev-navy-72); margin-top: 2px; }
+  .banner.operational .banner-dot { background: var(--status-operational); box-shadow: 0 0 0 4px rgba(44,140,91,0.12); }
+  .banner.degraded    .banner-dot { background: var(--status-degraded);    box-shadow: 0 0 0 4px rgba(197,138,31,0.12); }
+  .banner.outage      .banner-dot { background: var(--status-outage);      box-shadow: 0 0 0 4px rgba(181,73,75,0.12); }
+  .banner.unknown     .banner-dot { background: var(--status-unknown);     box-shadow: 0 0 0 4px rgba(107,114,128,0.12); }
+
+  .section-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--rev-navy-72);
+    margin: 36px 0 12px;
+  }
+  .components {
+    background: white;
+    border: 1px solid var(--rev-navy-10);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .component {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rev-navy-10);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .component:last-child { border-bottom: none; }
+  .component-meta { min-width: 0; flex: 1; }
+  .component-name { font-weight: 500; font-size: 15px; color: var(--rev-navy); }
+  .component-desc { font-size: 12px; color: var(--rev-navy-72); margin-top: 2px; }
+  .component-status { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .status-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: lowercase;
+  }
+  .status-pill.operational { background: rgba(44,140,91,0.10); color: var(--status-operational); }
+  .status-pill.degraded    { background: rgba(197,138,31,0.10); color: var(--status-degraded); }
+  .status-pill.outage      { background: rgba(181,73,75,0.10); color: var(--status-outage); }
+  .status-pill.unknown     { background: rgba(107,114,128,0.10); color: var(--status-unknown); }
+
+  .incidents { margin-top: 12px; }
+  .incident { padding: 16px 20px; background: white; border: 1px solid var(--rev-navy-10); border-radius: 14px; margin-bottom: 12px; }
+  .incident-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .incident-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; flex: 1; min-width: 0; }
+  .incident-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--rev-navy-72); flex-shrink: 0; }
+  .incident-body { font-size: 14px; color: var(--rev-navy-72); margin: 0; }
+  .no-incidents { padding: 16px 20px; background: white; border: 1px solid var(--rev-navy-10); border-radius: 14px; font-size: 13px; color: var(--rev-navy-72); font-style: italic; }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rev-navy-10);
+    font-size: 12px;
+    color: var(--rev-navy-72);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer a { color: var(--rev-teal); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .last-updated { font-family: 'JetBrains Mono', monospace; }
+
+  .loading, .error { padding: 24px; text-align: center; color: var(--rev-navy-72); font-style: italic; }
+  .error { color: var(--status-outage); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 32px; }
+    .wrap { padding: 32px 16px 48px; }
+    .component { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .component-status { width: 100%; justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="wordmark">REVRCEL</div>
+    <h1>System Status</h1>
+    <p class="tagline">Live health of every service powering Health&nbsp;OS.</p>
+  </header>
+
+  <div id="banner" class="banner unknown">
+    <div class="banner-dot"></div>
+    <div>
+      <div class="banner-title" id="banner-title">Loading…</div>
+      <div class="banner-sub"  id="banner-sub">Fetching the latest checks.</div>
+    </div>
+  </div>
+
+  <div class="section-label">Components</div>
+  <div class="components" id="components">
+    <div class="loading">Loading components…</div>
+  </div>
+
+  <div class="section-label">Recent Incidents (90 days)</div>
+  <div class="incidents" id="incidents">
+    <div class="no-incidents">No incidents reported.</div>
+  </div>
+
+  <footer>
+    <span>REVRCEL · <a href="https://revrcel.com">revrcel.com</a></span>
+    <span class="last-updated" id="last-updated">—</span>
+  </footer>
+
+</div>
+
+<script>
+  const CFG = window.STATUS_CONFIG || {};
+  const SUPABASE_URL  = CFG.SUPABASE_URL  || 'https://hjrvpefnkcfmeqwnvhtr.supabase.co';
+  const SUPABASE_ANON = CFG.SUPABASE_ANON || '__ANON_KEY_PLACEHOLDER__';
+  const REFRESH_MS    = 30000;
+
+  const STATUS_LABEL = {
+    operational: 'Operational',
+    degraded:    'Degraded',
+    outage:      'Outage',
+    unknown:     'Unknown',
+  };
+
+  function overall(components) {
+    const sevOrder = { outage: 4, degraded: 3, unknown: 2, operational: 1 };
+    let worst = 'operational';
+    for (const c of components) {
+      if ((sevOrder[c.status] ?? 0) > (sevOrder[worst] ?? 0)) worst = c.status;
+    }
+    return worst;
+  }
+
+  function relativeTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    const s = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (s < 60)    return s + 's ago';
+    if (s < 3600)  return Math.floor(s/60) + 'm ago';
+    if (s < 86400) return Math.floor(s/3600) + 'h ago';
+    return Math.floor(s/86400) + 'd ago';
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  async function fetchJson(path) {
+    const r = await fetch(SUPABASE_URL + path, {
+      headers: {
+        apikey: SUPABASE_ANON,
+        Authorization: 'Bearer ' + SUPABASE_ANON,
+        Accept: 'application/json',
+      },
+    });
+    if (!r.ok) throw new Error(path + ' -> HTTP ' + r.status);
+    return await r.json();
+  }
+
+  async function renderAll() {
+    const banner = document.getElementById('banner');
+    const bannerTitle = document.getElementById('banner-title');
+    const bannerSub = document.getElementById('banner-sub');
+    const compRoot = document.getElementById('components');
+    const incRoot = document.getElementById('incidents');
+    const lastUpdated = document.getElementById('last-updated');
+
+    try {
+      const [components, incidents] = await Promise.all([
+        fetchJson('/rest/v1/system_status_v1?select=*'),
+        fetchJson('/rest/v1/system_incidents_recent_v1?select=*'),
+      ]);
+
+      const worst = overall(components);
+      banner.classList.remove('operational','degraded','outage','unknown');
+      banner.classList.add(worst);
+
+      const titles = {
+        operational: 'All systems operational',
+        degraded:    'Some systems degraded',
+        outage:      'Active outage',
+        unknown:     'Status unclear',
+      };
+      bannerTitle.textContent = titles[worst];
+
+      const checkedTimes = components.map(c => c.last_checked_at).filter(Boolean);
+      const newest = checkedTimes.sort().reverse()[0];
+      bannerSub.textContent = newest
+        ? 'Last checked ' + relativeTime(newest) + '.'
+        : 'Awaiting first probe round.';
+
+      compRoot.innerHTML = components.map(c =>
+        '<div class="component">' +
+          '<div class="component-meta">' +
+            '<div class="component-name">' + escapeHtml(c.display_name) + '</div>' +
+            '<div class="component-desc">' + escapeHtml(c.message ?? c.description ?? '') + '</div>' +
+          '</div>' +
+          '<div class="component-status">' +
+            '<span class="status-pill ' + c.status + '">' + escapeHtml(STATUS_LABEL[c.status] || c.status) + '</span>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+
+      const open = (incidents || []).filter(i => !i.resolved_at);
+      const closed = (incidents || []).filter(i => i.resolved_at);
+      const all = [...open, ...closed].slice(0, 12);
+
+      if (all.length === 0) {
+        incRoot.innerHTML = '<div class="no-incidents">No incidents reported in the last 90 days.</div>';
+      } else {
+        incRoot.innerHTML = all.map(i =>
+          '<div class="incident">' +
+            '<div class="incident-header">' +
+              '<div class="incident-title">' + escapeHtml(i.title) + '</div>' +
+              '<div class="incident-time">' + escapeHtml(fmtDate(i.posted_at)) + '</div>' +
+            '</div>' +
+            '<p class="incident-body">' + escapeHtml(i.body) + '</p>' +
+          '</div>'
+        ).join('');
+      }
+
+      lastUpdated.textContent = 'Refreshed ' + relativeTime(new Date().toISOString());
+    } catch (e) {
+      bannerTitle.textContent = 'Status unavailable';
+      bannerSub.textContent = "Couldn't reach the status backend (" + e.message + ").";
+      banner.classList.remove('operational','degraded','outage','unknown');
+      banner.classList.add('unknown');
+      compRoot.innerHTML = '<div class="error">' + escapeHtml(e.message) + '</div>';
+    }
+  }
+
+  renderAll();
+  setInterval(renderAll, REFRESH_MS);
+</script>
+
+<script>
+  window.STATUS_CONFIG = {
+    SUPABASE_URL:  '%%SUPABASE_URL%%',
+    SUPABASE_ANON: '%%SUPABASE_ANON_KEY%%',
+  };
+</script>
+
+</body>
+</html>
